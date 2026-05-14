@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>20 МИНУТ БІРГЕ — 15 күндік челлендж</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --bg:#0f0c1a; --card:#1a1530;
+    --accent1:#ff6b35; --accent2:#ffd93d;
+    --accent3:#6bcb77; --accent4:#4d96ff;
+    --text:#f0eaff; --muted:#9987cc;
+    --border:rgba(255,255,255,0.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;top:-50%;left:-50%;width:200%;height:200%;
+    background:radial-gradient(ellipse at 20% 20%,rgba(255,107,53,0.08) 0%,transparent 50%),
+               radial-gradient(ellipse at 80% 80%,rgba(77,150,255,0.08) 0%,transparent 50%);
+    pointer-events:none;z-index:0;}
+  .container{max-width:480px;margin:0 auto;padding:0 16px 80px;position:relative;z-index:1;}
+
+  header{text-align:center;padding:32px 0 24px;}
+  .logo{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:900;
+    background:linear-gradient(135deg,var(--accent1),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .logo span{display:block;font-size:11px;font-family:'Nunito',sans-serif;font-weight:600;
+    color:var(--muted);-webkit-text-fill-color:var(--muted);
+    letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+
+  .tabs{display:flex;background:var(--card);border-radius:16px;padding:4px;
+    margin-bottom:24px;border:1px solid var(--border);}
+  .tab{flex:1;padding:10px 8px;border:none;background:transparent;color:var(--muted);
+    font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;cursor:pointer;
+    border-radius:12px;transition:all 0.3s;display:flex;align-items:center;justify-content:center;gap:6px;}
+  .tab.active{background:linear-gradient(135deg,var(--accent1),#ff9a5c);color:white;
+    box-shadow:0 4px 15px rgba(255,107,53,0.4);}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:20px;
+    padding:20px;margin-bottom:16px;position:relative;overflow:hidden;animation:fadeIn 0.4s ease;}
+  .card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,var(--accent1),var(--accent2));}
+
+  .day-badge{display:inline-flex;align-items:center;gap:6px;
+    background:rgba(255,107,53,0.15);border:1px solid rgba(255,107,53,0.3);
+    color:var(--accent1);font-size:11px;font-weight:700;
+    padding:4px 10px;border-radius:20px;text-transform:uppercase;
+    letter-spacing:1px;margin-bottom:12px;}
+  .task-title{font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700;
+    margin-bottom:8px;line-height:1.5;padding-right:44px;}
+  .task-emoji{font-size:32px;position:absolute;right:20px;top:20px;}
+  .points-badge{display:inline-flex;align-items:center;gap:4px;
+    background:rgba(255,217,61,0.15);border:1px solid rgba(255,217,61,0.3);
+    color:var(--accent2);font-size:12px;font-weight:700;
+    padding:4px 10px;border-radius:20px;margin-top:8px;}
+
+  .section-title{font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700;
+    margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+  .form-group{margin-bottom:16px;}
+  .field-label{display:block;font-size:12px;font-weight:700;color:var(--muted);
+    text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+  .info-box{background:rgba(255,255,255,0.05);border:1px solid var(--border);
+    border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;color:var(--text);}
+  .info-box.orange{background:rgba(255,107,53,0.08);border-color:rgba(255,107,53,0.25);color:var(--accent1);}
+  input[type="text"]{width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border);
+    border-radius:12px;padding:12px 16px;color:var(--text);
+    font-family:'Nunito',sans-serif;font-size:14px;font-weight:600;
+    outline:none;transition:border-color 0.3s;}
+  input[type="text"]:focus{border-color:var(--accent1);}
+
+  .upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+  .upload-label{border-radius:16px;padding:20px 10px;cursor:pointer;color:var(--text);
+    font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;
+    display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
+    transition:all 0.15s;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .upload-label.blue{background:rgba(77,150,255,0.1);border:2px solid rgba(77,150,255,0.35);}
+  .upload-label.blue:active{background:rgba(77,150,255,0.25);transform:scale(0.97);}
+  .upload-label.green{background:rgba(107,203,119,0.1);border:2px solid rgba(107,203,119,0.35);}
+  .upload-label.green:active{background:rgba(107,203,119,0.25);transform:scale(0.97);}
+  .upload-label .icon{font-size:32px;}
+
+  .preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+  .preview-item{aspect-ratio:1;border-radius:10px;overflow:hidden;
+    position:relative;background:rgba(255,255,255,0.05);}
+  .preview-item img,.preview-item video{width:100%;height:100%;object-fit:cover;}
+  .remove-btn{position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.7);
+    border:none;color:white;font-size:12px;width:20px;height:20px;
+    border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .video-badge{position:absolute;bottom:4px;left:4px;background:rgba(0,0,0,0.7);
+    color:white;font-size:10px;padding:2px 6px;border-radius:6px;}
+
+  .btn-submit{width:100%;padding:16px;
+    background:linear-gradient(135deg,var(--accent1),#ff9a5c);
+    border:none;border-radius:16px;color:white;
+    font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700;
+    cursor:pointer;transition:all 0.2s;
+    box-shadow:0 4px 20px rgba(255,107,53,0.4);margin-top:8px;
+    -webkit-tap-highlight-color:transparent;}
+  .btn-submit:active{transform:scale(0.98);}
+  .btn-submit:disabled{opacity:0.5;cursor:not-allowed;}
+
+  .leaderboard-item{display:flex;align-items:center;gap:12px;
+    padding:14px 0;border-bottom:1px solid var(--border);}
+  .leaderboard-item:last-child{border-bottom:none;}
+  .rank{font-family:'Unbounded',sans-serif;font-size:18px;font-weight:900;width:32px;text-align:center;}
+  .rank.gold{color:var(--accent2);}
+  .rank.silver{color:#c0c0c0;}
+  .rank.bronze{color:#cd7f32;}
+  .team-info{flex:1;}
+  .team-name{font-weight:700;font-size:14px;}
+  .team-curator{font-size:12px;color:var(--muted);margin-top:2px;}
+  .team-score{font-family:'Unbounded',sans-serif;font-weight:900;font-size:20px;color:var(--accent2);}
+  .progress-bar{width:100%;height:4px;background:rgba(255,255,255,0.05);
+    border-radius:2px;margin-top:6px;overflow:hidden;}
+  .progress-fill{height:100%;border-radius:2px;
+    background:linear-gradient(90deg,var(--accent1),var(--accent2));transition:width 1s ease;}
+
+  .submission-card{background:rgba(255,255,255,0.03);border:1px solid var(--border);
+    border-radius:14px;padding:14px;margin-bottom:12px;animation:fadeIn 0.3s ease;}
+  .submission-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .submission-team{font-weight:700;font-size:14px;}
+  .submission-time{font-size:11px;color:var(--muted);}
+  .submission-day{font-size:12px;color:var(--accent1);font-weight:700;margin-bottom:8px;}
+  .submission-media{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+  .submission-media img,.submission-media video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;}
+  .approve-row{display:flex;gap:8px;margin-top:10px;}
+  .btn-approve{flex:1;padding:8px;border:none;border-radius:10px;
+    font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all 0.2s;}
+  .btn-approve.accept{background:rgba(107,203,119,0.15);border:1px solid rgba(107,203,119,0.3);color:var(--accent3);}
+  .btn-approve.bonus{background:rgba(255,217,61,0.15);border:1px solid rgba(255,217,61,0.3);color:var(--accent2);}
+  .btn-approve.reject{background:rgba(255,77,77,0.15);border:1px solid rgba(255,77,77,0.3);color:#ff4d4d;}
+  .status-badge{display:inline-flex;align-items:center;gap:4px;
+    font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;}
+  .status-badge.pending{background:rgba(255,217,61,0.15);color:var(--accent2);}
+  .status-badge.approved{background:rgba(107,203,119,0.15);color:var(--accent3);}
+  .status-badge.rejected{background:rgba(255,77,77,0.15);color:#ff4d4d;}
+
+  /* SETUP ЭКРАН */
+  #setupScreen{position:fixed;inset:0;background:var(--bg);z-index:900;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;}
+  .setup-card{background:var(--card);border:1px solid var(--border);border-radius:24px;
+    padding:32px 24px;width:100%;max-width:420px;}
+
+  /* ONBOARDING */
+  #onboarding{position:fixed;inset:0;background:var(--bg);z-index:500;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:24px;overflow-y:auto;}
+  .group-btn{background:rgba(255,255,255,0.04);border:1px solid var(--border);
+    border-radius:12px;padding:12px 8px;color:var(--text);
+    font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;
+    cursor:pointer;transition:all 0.2s;text-align:center;
+    -webkit-tap-highlight-color:transparent;}
+  .group-btn:active{background:rgba(255,107,53,0.15);border-color:var(--accent1);}
+  .group-btn.taken{opacity:0.3;cursor:not-allowed;font-size:12px;}
+
+  .role-switch{display:flex;justify-content:flex-end;margin-bottom:16px;}
+  .role-btn{background:rgba(255,255,255,0.05);border:1px solid var(--border);
+    color:var(--muted);padding:6px 14px;border-radius:20px;
+    font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;cursor:pointer;}
+
+  .toast{position:fixed;bottom:24px;left:50%;
+    transform:translateX(-50%) translateY(100px);
+    background:var(--accent3);color:#0f0c1a;font-weight:700;
+    padding:12px 24px;border-radius:100px;font-size:14px;
+    transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    z-index:1000;white-space:nowrap;max-width:90vw;text-align:center;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  .toast.error{background:#ff4d4d;color:white;}
+
+  /* LOADER */
+  .loader{display:inline-block;width:20px;height:20px;border:2px solid rgba(255,255,255,0.3);
+    border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:8px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .page{display:none;}
+  .page.active{display:block;}
+  .empty-state{text-align:center;padding:40px 20px;color:var(--muted);}
+  .empty-state .emoji{font-size:48px;margin-bottom:12px;}
+  .points-row{display:flex;justify-content:space-between;align-items:center;
+    padding:10px 12px;background:rgba(107,203,119,0.06);
+    border:1px solid rgba(107,203,119,0.15);border-radius:10px;margin-bottom:8px;font-size:14px;}
+  .points-val{color:var(--accent2);font-weight:800;font-size:15px;}
+
+  @keyframes confettiFall{
+    0%{transform:translateY(-10px) rotate(0deg);opacity:1;}
+    100%{transform:translateY(100vh) rotate(720deg);opacity:0;}}
+  .confetti-piece{position:fixed;border-radius:2px;
+    animation:confettiFall 2s ease-in forwards;pointer-events:none;z-index:9999;}
+  @keyframes fadeIn{
+    from{opacity:0;transform:translateY(10px);}
+    to{opacity:1;transform:translateY(0);}}
+
+  /* SUPABASE SETUP ЭКРАНЫ */
+  .setup-step{display:none;}
+  .setup-step.active{display:block;}
+  .code-block{background:rgba(0,0,0,0.4);border:1px solid var(--border);
+    border-radius:10px;padding:12px;font-family:monospace;font-size:12px;
+    color:var(--accent3);margin:8px 0;word-break:break-all;line-height:1.6;}
+  .copy-btn{background:rgba(255,107,53,0.15);border:1px solid rgba(255,107,53,0.3);
+    color:var(--accent1);padding:6px 14px;border-radius:8px;cursor:pointer;
+    font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;margin-top:4px;}
+</style>
+</head>
+<body>
+
+<!-- ════ SUPABASE SETUP ЭКРАНЫ ════ -->
+<div id="setupScreen">
+  <div class="setup-card">
+    <div id="setupStep1" class="setup-step active">
+      <div style="text-align:center;margin-bottom:24px;">
+        <div style="font-size:48px;margin-bottom:8px;">🗄️</div>
+        <div style="font-family:'Unbounded',sans-serif;font-size:18px;font-weight:900;color:var(--text);">Supabase баптау</div>
+        <div style="color:var(--muted);font-size:13px;margin-top:6px;">Деректерді серверде сақтау үшін</div>
+      </div>
+
+      <div style="background:rgba(255,107,53,0.08);border:1px solid rgba(255,107,53,0.2);border-radius:12px;padding:14px;margin-bottom:16px;">
+        <div style="font-weight:700;font-size:13px;margin-bottom:8px;">📋 Қадамдар:</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.8;">
+          1. <a href="https://supabase.com" target="_blank" style="color:var(--accent1);">supabase.com</a> — тіркелу (тегін)<br>
+          2. «New project» → жоба жасау<br>
+          3. Project Settings → API бетіне кіру<br>
+          4. <b style="color:var(--text);">URL</b> мен <b style="color:var(--text);">anon key</b> көшіру
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="field-label">Supabase Project URL</label>
+        <input type="text" id="sbUrl" placeholder="https://xxxx.supabase.co">
+      </div>
+      <div class="form-group">
+        <label class="field-label">Supabase Anon Key</label>
+        <input type="text" id="sbKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+      </div>
+      <button class="btn-submit" onclick="initSupabase()">Жалғастыру →</button>
+      <button onclick="skipSupabase()" style="width:100%;margin-top:10px;background:none;border:none;
+        color:var(--muted);font-family:'Nunito',sans-serif;font-size:13px;cursor:pointer;padding:8px;">
+        Қазірше өткізіп жібер (тек осы телефонда)
+      </button>
+    </div>
+
+    <div id="setupStep2" class="setup-step">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="font-size:40px;margin-bottom:8px;">🛠️</div>
+        <div style="font-family:'Unbounded',sans-serif;font-size:16px;font-weight:900;color:var(--text);">Кестелерді жасау</div>
+        <div style="color:var(--muted);font-size:12px;margin-top:4px;">Supabase → SQL Editor → New query</div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Мына SQL-ді іске қосыңыз:</div>
+      <div class="code-block" id="sqlCode">-- Топтар кестесі
+CREATE TABLE IF NOT EXISTS teams (
+  id text PRIMARY KEY,
+  curator text NOT NULL,
+  registered_at timestamptz DEFAULT now(),
+  task_order jsonb
+);
+
+-- Жіберілгендер кестесі
+CREATE TABLE IF NOT EXISTS submissions (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  team_id text REFERENCES teams(id),
+  day int NOT NULL,
+  task text,
+  emoji text,
+  media_urls text[],
+  status text DEFAULT 'pending',
+  points int DEFAULT 0,
+  created_at timestamptz DEFAULT now()
+);
+
+-- Ашық оқу (RLS)
+ALTER TABLE teams ENABLE ROW LEVEL SECURITY;
+ALTER TABLE submissions ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "public_read_teams" ON teams FOR SELECT USING (true);
+CREATE POLICY "public_insert_teams" ON teams FOR INSERT WITH CHECK (true);
+CREATE POLICY "public_read_subs" ON submissions FOR SELECT USING (true);
+CREATE POLICY "public_insert_subs" ON submissions FOR INSERT WITH CHECK (true);
+CREATE POLICY "public_update_subs" ON submissions FOR UPDATE USING (true);
+
+-- Storage bucket (фото/видео)
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('evidence', 'evidence', true)
+ON CONFLICT DO NOTHING;</div>
+      <button class="copy-btn" onclick="copySQL()">📋 Көшіру</button>
+      <button class="btn-submit" style="margin-top:16px;" onclick="checkAndProceed()">
+        SQL іске қостым → Жалғастыру
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ ONBOARDING ════ -->
+<div id="onboarding" style="display:none;">
+  <div style="width:100%;max-width:400px;">
+    <div id="step1">
+      <div style="text-align:center;margin-bottom:28px;">
+        <div style="font-size:52px;margin-bottom:12px;">👋</div>
+        <div style="font-family:'Unbounded',sans-serif;font-size:20px;font-weight:900;
+          background:linear-gradient(135deg,var(--accent1),var(--accent2));
+          -webkit-background-clip:text;-webkit-text-fill-color:transparent;">Сәлем!</div>
+        <div style="color:var(--muted);font-size:14px;margin-top:8px;">Алдымен тобыңды таңда</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" id="groupGrid"></div>
+    </div>
+
+    <div id="step2" style="display:none;">
+      <div style="text-align:center;margin-bottom:28px;">
+        <div style="font-size:52px;margin-bottom:12px;">🎓</div>
+        <div style="font-family:'Unbounded',sans-serif;font-size:18px;font-weight:900;color:var(--text);">Куратор аты-жөні</div>
+        <div style="color:var(--muted);font-size:14px;margin-top:6px;" id="step2Sub">тобының кураторы</div>
+      </div>
+      <input type="text" id="curatorInput" placeholder="Аты-жөнін жазыңыз..." style="margin-bottom:16px;">
+      <button class="btn-submit" onclick="finishOnboarding()">✅ Дайын! Бастайық!</button>
+      <button onclick="goBack()" style="width:100%;margin-top:12px;background:none;border:none;
+        color:var(--muted);font-family:'Nunito',sans-serif;font-size:14px;cursor:pointer;padding:8px;">← Артқа</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ НЕГІЗГІ ҚОСЫМША ════ -->
+<div class="container" id="mainApp" style="display:none;">
+  <header>
+    <div class="logo">
+      20 МИНУТ БІРГЕ
+      <span>15 күндік челлендж • Тек Алға! 🚀</span>
+    </div>
+  </header>
+
+  <div class="role-switch">
+    <button class="role-btn" onclick="toggleRole()" id="roleBtn">🎓 Куратор режимі</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('task')">📋 Тапсырма</button>
+    <button class="tab" onclick="switchTab('rating')">🏆 Рейтинг</button>
+    <button class="tab" onclick="switchTab('admin')">⚙️ Жіберілген</button>
+  </div>
+
+  <!-- TAB: TASK -->
+  <div class="page active" id="page-task">
+    <div class="card">
+      <div class="task-emoji" id="taskEmoji">🏃</div>
+      <div class="day-badge" id="dayBadge">📅 1-күн</div>
+      <div class="task-title" id="taskTitle">Күтіңіз...</div>
+      <div class="points-badge">⭐ Максимум 5 ұпай</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">📤 Дәлел жіберу</div>
+      <div class="form-group">
+        <label class="field-label">Топ</label>
+        <div class="info-box" id="teamDisplay">—</div>
+      </div>
+      <div class="form-group">
+        <label class="field-label">Бүгінгі күн</label>
+        <div class="info-box orange" id="dayDisplay">—</div>
+      </div>
+      <div class="form-group">
+        <label class="field-label">Фото / Видео дәлел</label>
+        <div class="upload-grid">
+          <label class="upload-label blue" for="galleryInput">
+            <span class="icon">🖼️</span><span>Галерея</span>
+          </label>
+          <input type="file" id="galleryInput" accept="image/*,video/*" multiple
+            style="position:fixed;left:-9999px;opacity:0;" onchange="handleFiles(this.files)">
+          <label class="upload-label green" for="cameraInput">
+            <span class="icon">📷</span><span>Камера</span>
+          </label>
+          <input type="file" id="cameraInput" accept="image/*,video/*" capture="environment"
+            style="position:fixed;left:-9999px;opacity:0;" onchange="handleFiles(this.files)">
+        </div>
+        <div class="preview-grid" id="previewGrid"></div>
+      </div>
+      <button class="btn-submit" id="submitBtn" onclick="submitEntry()">🚀 Жіберу</button>
+    </div>
+  </div>
+
+  <!-- TAB: RATING -->
+  <div class="page" id="page-rating">
+    <div class="card">
+      <div class="section-title">🏆 Ағымдағы рейтинг</div>
+      <div id="leaderboardList"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">📊 Ұпай жүйесі</div>
+      <div class="points-row"><span>🔥 Шығармашылықпен орындады</span><span class="points-val">+5</span></div>
+      <div class="points-row"><span>⭐ Жақсы орындады</span><span class="points-val">+3</span></div>
+      <div class="points-row"><span>✅ Орындады</span><span class="points-val">+1</span></div>
+      <div class="points-row"><span>❌ Қатыспады</span><span class="points-val">0</span></div>
+    </div>
+  </div>
+
+  <!-- TAB: ADMIN -->
+  <div class="page" id="page-admin">
+    <div class="section-title">📬 Жіберілген дәлелдер</div>
+    <div id="submissionsList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════
+// ТАПСЫРМАЛАР
+// ════════════════════════════════════════
+const MASTER_TASKS = [
+  {emoji:'🏃', title:'Топпен бірге 10 минут жүгіру! Барлығы қатысады — дәлел видео!'},
+  {emoji:'💪', title:'20 отжимание бірге жасаңдар! Куратор да қатысады — дұрыс техниканы видеоға түсіріңдер!'},
+  {emoji:'🧘', title:'10 минут топтық медитация және терең тыныс алу жаттығуы!'},
+  {emoji:'🦵', title:'30 сквот бірге! Ритмге қарай санайды — видеоға түсіріңдер!'},
+  {emoji:'🤸', title:'Топтық созылу жаттығуы — 5 позицияны бірге орындаңдар!'},
+  {emoji:'🏋️', title:'Планка бәсекесі — кім ең ұзақ тұрады? Куратор да қатысады!'},
+  {emoji:'💃', title:'Би жаттығуы — 10 минут қозғалыс флешмобы, барлығы қатысады!'},
+  {emoji:'🚶', title:'Колледж айналасын топпен серуен — 15 минут жаяу жүру, фото дәлел!'},
+  {emoji:'🤼', title:'Топтық эстафета — екі команда жарысады, куратор бастайды!'},
+  {emoji:'🧗', title:'«Физкультура минуты»: 1 мин бурпи + 1 мин би + 1 мин медитация!'},
+  {emoji:'🏐', title:'Волейбол немесе доп ойыны — 15 минут ашық ауада, барлығы қатысады!'},
+  {emoji:'🤾', title:'Жарыс: 10 турник + 20 сквот + 30 секунд планка — кім жылдам?'},
+  {emoji:'🦶', title:'3 минут жіп секіру немесе орнында жүгіру — дем алуды ұмытпаңдар!'},
+  {emoji:'🏊', title:'5 минут йога позалары және релаксация — дене мен жанды тыныштандырыңдар!'},
+  {emoji:'🧺', title:'ФИНАЛ: Топтық пикник! Әркім бір тағам әкеледі, бірге жейді — фото дәлел!'}
+];
+
+const ALL_GROUPS = [
+  'ҚБ-101','ҚБ-102','ҚБА-103','ҚБА-104','ҚБИ-106',
+  'ҚБ-201','ҚБ-202','ҚБА-203','ҚБА-204','ҚБИ-206',
+  'ҚБ-301','ҚБ-302','ҚБА-303','ҚБА-304','ҚБИ-306',
+  'ҚБ-401','ҚБ-402','ҚБА-403','ҚБА-404','ҚБИ-406'
+];
+
+// ════════════════════════════════════════
+// SUPABASE
+// ════════════════════════════════════════
+let sb = null;
+let USE_SUPABASE = false;
+
+function initSupabase() {
+  const url = document.getElementById('sbUrl').value.trim();
+  const key = document.getElementById('sbKey').value.trim();
+  if (!url || !key) { showToast('⚠️ URL мен Key енгізіңіз!', true); return; }
+  if (!url.startsWith('https://')) { showToast('⚠️ URL https:// -дан басталуы керек', true); return; }
+
+  localStorage.setItem('sb_url', url);
+  localStorage.setItem('sb_key', key);
+
+  sb = supabase.createClient(url, key);
+  USE_SUPABASE = true;
+
+  document.getElementById('setupStep1').classList.remove('active');
+  document.getElementById('setupStep2').classList.add('active');
+}
+
+function copySQL() {
+  const sql = document.getElementById('sqlCode').innerText;
+  navigator.clipboard.writeText(sql).then(() => showToast('✅ SQL көшірілді!'));
+}
+
+async function checkAndProceed() {
+  if (!sb) { showToast('⚠️ Алдымен URL мен Key енгізіңіз', true); return; }
+  showToast('⏳ Тексерілуде...');
+  try {
+    const { error } = await sb.from('teams').select('id').limit(1);
+    if (error) throw error;
+    localStorage.setItem('sb_ready', '1');
+    document.getElementById('setupScreen').style.display = 'none';
+    startApp();
+  } catch(e) {
+    showToast('❌ SQL дұрыс іске қосылмаған. Тексеріңіз!', true);
+  }
+}
+
+function skipSupabase() {
+  USE_SUPABASE = false;
+  document.getElementById('setupScreen').style.display = 'none';
+  startApp();
+}
+
+// ════════════════════════════════════════
+// SHUFFLE
+// ════════════════════════════════════════
+function seededShuffle(arr, seed) {
+  const a=[...arr]; let s=seed;
+  for(let i=a.length-1;i>0;i--){
+    s=(s*1664525+1013904223)&0xffffffff;
+    const j=Math.abs(s)%(i+1);
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function groupSeed(n){return n.split('').reduce((a,c)=>a+c.charCodeAt(0),0)*31;}
+
+function getTasksForGroup(g) {
+  const k='tasks_'+g, saved=localStorage.getItem(k);
+  if(saved) return JSON.parse(saved);
+  const sh=seededShuffle(MASTER_TASKS, groupSeed(g));
+  localStorage.setItem(k, JSON.stringify(sh));
+  return sh;
+}
+
+function getCurrentDay(g) {
+  const rd=localStorage.getItem('reg_date_'+g);
+  if(!rd) return 1;
+  const s=new Date(rd), n=new Date();
+  s.setHours(0,0,0,0); n.setHours(0,0,0,0);
+  return Math.min(Math.max(Math.floor((n-s)/86400000)+1,1),15);
+}
+
+function getTodayTask(g) {
+  const t=getTasksForGroup(g), d=getCurrentDay(g);
+  return {...t[d-1], day:d};
+}
+
+// ════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════
+let selectedGroup='', selectedFiles=[], isAdmin=false;
+
+// ════════════════════════════════════════
+// СТАРТ
+// ════════════════════════════════════════
+function startApp() {
+  const savedUrl = localStorage.getItem('sb_url');
+  const savedKey = localStorage.getItem('sb_key');
+  const sbReady  = localStorage.getItem('sb_ready');
+
+  if (savedUrl && savedKey && sbReady) {
+    sb = supabase.createClient(savedUrl, savedKey);
+    USE_SUPABASE = true;
+  }
+
+  const saved = localStorage.getItem('userGroup');
+  if (saved && localStorage.getItem('reg_'+saved)) {
+    document.getElementById('onboarding').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    renderTodayTask();
+  } else {
+    document.getElementById('onboarding').style.display = 'flex';
+    buildGroupGrid();
+  }
+}
+
+// ════════════════════════════════════════
+// ONBOARDING
+// ════════════════════════════════════════
+async function buildGroupGrid() {
+  let takenGroups = new Set();
+
+  if (USE_SUPABASE) {
+    try {
+      const { data } = await sb.from('teams').select('id');
+      if (data) data.forEach(r => takenGroups.add(r.id));
+    } catch(e) {}
+  } else {
+    ALL_GROUPS.forEach(g => { if(localStorage.getItem('reg_'+g)) takenGroups.add(g); });
+  }
+
+  document.getElementById('groupGrid').innerHTML = ALL_GROUPS.map(g => {
+    const taken = takenGroups.has(g);
+    return taken
+      ? `<div class="group-btn taken">${g}<br><span style="font-size:10px">тіркелген</span></div>`
+      : `<button class="group-btn" onclick="selectGroup('${g}')">${g}</button>`;
+  }).join('');
+}
+
+function selectGroup(g) {
+  selectedGroup = g;
+  document.getElementById('step2Sub').textContent = g + ' тобының кураторы';
+  document.getElementById('step1').style.display = 'none';
+  document.getElementById('step2').style.display = 'block';
+  setTimeout(() => document.getElementById('curatorInput').focus(), 300);
+}
+function goBack() {
+  document.getElementById('step2').style.display = 'none';
+  document.getElementById('step1').style.display = 'block';
+}
+
+async function finishOnboarding() {
+  const curator = document.getElementById('curatorInput').value.trim();
+  if (!curator) { showToast('⚠️ Куратордың аты-жөнін жазыңыз!'); return; }
+
+  const btn = document.querySelector('#step2 .btn-submit');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loader"></span>Тіркелуде...';
+
+  const taskOrder = getTasksForGroup(selectedGroup);
+
+  if (USE_SUPABASE) {
+    try {
+      const { error } = await sb.from('teams').insert({
+        id: selectedGroup,
+        curator,
+        task_order: taskOrder,
+        registered_at: new Date().toISOString()
+      });
+      if (error) throw error;
+    } catch(e) {
+      if (e.code === '23505') {
+        showToast('⚠️ Бұл топ тіркелген!', true);
+        btn.disabled = false; btn.innerHTML = '✅ Дайын! Бастайық!';
+        return;
+      }
+      showToast('❌ Қате: ' + e.message, true);
+      btn.disabled = false; btn.innerHTML = '✅ Дайын! Бастайық!';
+      return;
+    }
+  }
+
+  localStorage.setItem('reg_'+selectedGroup, JSON.stringify({curator, registeredAt: new Date().toISOString()}));
+  localStorage.setItem('reg_date_'+selectedGroup, new Date().toDateString());
+  localStorage.setItem('userGroup', selectedGroup);
+
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+  renderTodayTask();
+  showToast('🎉 Қош келдің, ' + selectedGroup + '!');
+  launchConfetti();
+}
+
+// ════════════════════════════════════════
+// БҮГІНГІ ТАПСЫРМА
+// ════════════════════════════════════════
+function renderTodayTask() {
+  const g = localStorage.getItem('userGroup');
+  if (!g) return;
+  const {emoji, title, day} = getTodayTask(g);
+  document.getElementById('taskEmoji').textContent = emoji;
+  document.getElementById('taskTitle').textContent = title;
+  document.getElementById('dayBadge').textContent = `📅 ${day}-күн`;
+  document.getElementById('teamDisplay').textContent = g;
+  document.getElementById('dayDisplay').textContent = `${day}-күн`;
+}
+
+// ════════════════════════════════════════
+// ФАЙЛ ЖҮКТЕУ
+// ════════════════════════════════════════
+function handleFiles(files) {
+  selectedFiles = [...selectedFiles, ...Array.from(files)].slice(0,5);
+  renderPreviews();
+  document.getElementById('galleryInput').value = '';
+  document.getElementById('cameraInput').value = '';
+}
+
+function renderPreviews() {
+  const grid = document.getElementById('previewGrid');
+  grid.innerHTML = '';
+  selectedFiles.forEach((file, i) => {
+    const item = document.createElement('div');
+    item.className = 'preview-item';
+    const url = URL.createObjectURL(file);
+    item.innerHTML = file.type.startsWith('video')
+      ? `<video src="${url}" muted playsinline></video><span class="video-badge">📹</span>`
+      : `<img src="${url}" loading="lazy">`;
+    const rm = document.createElement('button');
+    rm.className = 'remove-btn'; rm.textContent = '×';
+    rm.onclick = e => { e.stopPropagation(); selectedFiles.splice(i,1); renderPreviews(); };
+    item.appendChild(rm);
+    grid.appendChild(item);
+  });
+}
+
+// ════════════════════════════════════════
+// ЖІБЕРУ
+// ════════════════════════════════════════
+async function submitEntry() {
+  const g = localStorage.getItem('userGroup');
+  if (!g) { showToast('⚠️ Алдымен тіркел!'); return; }
+  if (!selectedFiles.length) { showToast('⚠️ Фото немесе видео жүктеңіз!'); return; }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loader"></span>Жіберілуде...';
+
+  const {emoji, title, day} = getTodayTask(g);
+  const reg = JSON.parse(localStorage.getItem('reg_'+g) || '{}');
+
+  let mediaUrls = [];
+
+  if (USE_SUPABASE) {
+    // Supabase Storage-ке жүктеу
+    for (const file of selectedFiles) {
+      const ext = file.name.split('.').pop() || (file.type.startsWith('video') ? 'mp4' : 'jpg');
+      const path = `${g}/${Date.now()}_${Math.random().toString(36).substr(2,6)}.${ext}`;
+      try {
+        const { data, error } = await sb.storage.from('evidence').upload(path, file, { upsert: true });
+        if (error) throw error;
+        const { data: urlData } = sb.storage.from('evidence').getPublicUrl(path);
+        mediaUrls.push(urlData.publicUrl);
+      } catch(e) {
+        showToast('❌ Жүктеу қатесі: ' + e.message, true);
+        btn.disabled = false; btn.innerHTML = '🚀 Жіберу';
+        return;
+      }
+    }
+
+    try {
+      const { error } = await sb.from('submissions').insert({
+        team_id: g,
+        day,
+        task: title,
+        emoji,
+        media_urls: mediaUrls,
+        status: 'pending',
+        points: 0
+      });
+      if (error) throw error;
+    } catch(e) {
+      showToast('❌ Сервер қатесі: ' + e.message, true);
+      btn.disabled = false; btn.innerHTML = '🚀 Жіберу';
+      return;
+    }
+  } else {
+    // localStorage нұсқасы
+    mediaUrls = selectedFiles.map(f => URL.createObjectURL(f));
+    const subs = JSON.parse(localStorage.getItem('submissions') || '[]');
+    subs.unshift({
+      id: Date.now(), team: g, curator: reg.curator||'',
+      day, task: title, emoji,
+      media: mediaUrls.map(url => ({url, type: url.includes('video') ? 'video' : 'image'})),
+      time: new Date().toLocaleTimeString('kk-KZ',{hour:'2-digit',minute:'2-digit'}),
+      date: new Date().toLocaleDateString('kk-KZ'),
+      status:'pending', points:0
+    });
+    localStorage.setItem('submissions', JSON.stringify(subs));
+  }
+
+  selectedFiles = []; renderPreviews();
+  btn.disabled = false; btn.innerHTML = '🚀 Жіберу';
+  showToast('✅ Жіберілді! Куратор тексереді');
+  launchConfetti();
+}
+
+// ════════════════════════════════════════
+// РЕЙТИНГ
+// ════════════════════════════════════════
+async function renderLeaderboard() {
+  const list = document.getElementById('leaderboardList');
+  list.innerHTML = '<div class="empty-state"><div class="loader"></div> Жүктелуде...</div>';
+
+  let scores = {};
+
+  if (USE_SUPABASE) {
+    try {
+      const { data: teams } = await sb.from('teams').select('id, curator');
+      const { data: subs }  = await sb.from('submissions').select('team_id, points, status');
+      if (teams) teams.forEach(t => scores[t.id] = { score:0, curator:t.curator });
+      if (subs)  subs.filter(s => s.status==='approved').forEach(s => {
+        if (scores[s.team_id]) scores[s.team_id].score += s.points;
+      });
+    } catch(e) {
+      list.innerHTML = '<div class="empty-state"><p>Серверге қосылу қатесі</p></div>';
+      return;
+    }
+  } else {
+    ALL_GROUPS.forEach(g => {
+      const r = JSON.parse(localStorage.getItem('reg_'+g)||'null');
+      if (r) scores[g] = { score:0, curator:r.curator||'' };
+    });
+    const subs = JSON.parse(localStorage.getItem('submissions')||'[]');
+    subs.filter(s=>s.status==='approved').forEach(s => {
+      if (scores[s.team]) scores[s.team].score += s.points;
+    });
+  }
+
+  const sorted = Object.entries(scores).sort((a,b) => b[1].score - a[1].score);
+  if (!sorted.length) {
+    list.innerHTML = '<div class="empty-state"><div class="emoji">🏆</div><p>Әлі тіркелген топ жоқ</p></div>';
+    return;
+  }
+  const max = Math.max(...sorted.map(([,d])=>d.score), 1);
+  const re=['🥇','🥈','🥉'], rc=['gold','silver','bronze'];
+  list.innerHTML = sorted.map(([g,d],i) => `
+    <div class="leaderboard-item">
+      <div class="rank ${rc[i]||''}">${re[i]||i+1}</div>
+      <div class="team-info">
+        <div class="team-name">${g}</div>
+        <div class="team-curator">${d.curator}</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${(d.score/max)*100}%"></div></div>
+      </div>
+      <div class="team-score">${d.score}</div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════
+// ЖІБЕРІЛГЕНДЕР
+// ════════════════════════════════════════
+async function renderSubmissions() {
+  const list = document.getElementById('submissionsList');
+  list.innerHTML = '<div class="empty-state"><div class="loader"></div> Жүктелуде...</div>';
+
+  let subs = [];
+
+  if (USE_SUPABASE) {
+    try {
+      const { data } = await sb.from('submissions')
+        .select('*').order('created_at', {ascending:false});
+      subs = data || [];
+    } catch(e) {
+      list.innerHTML = '<div class="empty-state"><p>Серверге қосылу қатесі</p></div>';
+      return;
+    }
+  } else {
+    subs = JSON.parse(localStorage.getItem('submissions')||'[]');
+  }
+
+  if (!subs.length) {
+    list.innerHTML = '<div class="empty-state"><div class="emoji">📭</div><p>Әлі дәлел жіберілмеген</p></div>';
+    return;
+  }
+
+  list.innerHTML = subs.map(s => {
+    const team    = USE_SUPABASE ? s.team_id : s.team;
+    const mediaArr= USE_SUPABASE ? (s.media_urls||[]).map(url=>({url,type:url.match(/\.(mp4|mov|webm)$/i)?'video':'image'}))
+                                 : (s.media||[]);
+    const dateStr = USE_SUPABASE ? new Date(s.created_at).toLocaleString('kk-KZ') : `${s.date} ${s.time}`;
+    return `
+    <div class="submission-card" id="sub-${s.id}">
+      <div class="submission-header">
+        <div class="submission-team">${team}</div>
+        <div class="submission-time">${dateStr}</div>
+      </div>
+      <div class="submission-day">${s.emoji} ${s.day}-күн: ${s.task}</div>
+      <div class="submission-media">
+        ${mediaArr.map(m=>m.type==='video'
+          ?`<video src="${m.url}" controls playsinline></video>`
+          :`<img src="${m.url}">`).join('')}
+      </div>
+      ${isAdmin && s.status==='pending' ? `
+      <div class="approve-row">
+        <button class="btn-approve accept" onclick="approve(${s.id},1)">✅ +1</button>
+        <button class="btn-approve accept" onclick="approve(${s.id},3)">🔥 +3</button>
+        <button class="btn-approve bonus" onclick="approve(${s.id},5)">⭐ +5</button>
+        <button class="btn-approve reject" onclick="reject(${s.id})">❌</button>
+      </div>` : `
+      <div style="margin-top:8px">
+        <span class="status-badge ${s.status}">
+          ${s.status==='pending'?'⏳ Күтілуде':s.status==='approved'?`✅ Қабылданды +${s.points}`:'❌ Қабылданбады'}
+        </span>
+      </div>`}
+    </div>`;
+  }).join('');
+}
+
+async function approve(id, pts) {
+  if (USE_SUPABASE) {
+    await sb.from('submissions').update({status:'approved',points:pts}).eq('id',id);
+  } else {
+    const subs = JSON.parse(localStorage.getItem('submissions')||'[]');
+    const s = subs.find(x=>x.id===id);
+    if(s){s.status='approved';s.points=pts;}
+    localStorage.setItem('submissions',JSON.stringify(subs));
+  }
+  showToast(`✅ Қабылданды +${pts} ұпай`);
+  renderSubmissions();
+}
+
+async function reject(id) {
+  if (USE_SUPABASE) {
+    await sb.from('submissions').update({status:'rejected',points:0}).eq('id',id);
+  } else {
+    const subs = JSON.parse(localStorage.getItem('submissions')||'[]');
+    const s = subs.find(x=>x.id===id);
+    if(s){s.status='rejected';s.points=0;}
+    localStorage.setItem('submissions',JSON.stringify(subs));
+  }
+  showToast('❌ Қабылданбады');
+  renderSubmissions();
+}
+
+// ════════════════════════════════════════
+// УТИЛИТЫ
+// ════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['task','rating','admin'][i]===tab));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  if(tab==='rating') renderLeaderboard();
+  if(tab==='admin')  renderSubmissions();
+}
+
+function toggleRole() {
+  isAdmin = !isAdmin;
+  document.getElementById('roleBtn').textContent = isAdmin ? '👤 Студент режимі' : '🎓 Куратор режимі';
+  showToast(isAdmin ? '🎓 Куратор режимі қосылды' : '👤 Студент режимі');
+  if(document.getElementById('page-admin').classList.contains('active')) renderSubmissions();
+}
+
+function showToast(msg, isErr=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isErr?' error':'');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function launchConfetti() {
+  const colors=['#ff6b35','#ffd93d','#6bcb77','#4d96ff','#ff6b9d'];
+  for(let i=0;i<40;i++) setTimeout(()=>{
+    const c=document.createElement('div');
+    c.className='confetti-piece';
+    c.style.cssText=`left:${Math.random()*100}vw;top:-10px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${1.5+Math.random()}s;animation-delay:${Math.random()*0.4}s;
+      width:${6+Math.random()*6}px;height:${6+Math.random()*6}px;
+      border-radius:${Math.random()>.5?'50%':'2px'};`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3000);
+  },i*30);
+}
+
+// ════════════════════════════════════════
+// ІСКЕ ҚОСУ
+// ════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  const savedUrl = localStorage.getItem('sb_url');
+  const savedKey = localStorage.getItem('sb_key');
+  const sbReady  = localStorage.getItem('sb_ready');
+
+  if (savedUrl && savedKey && sbReady) {
+    // Supabase бұрын баптанған
+    document.getElementById('setupScreen').style.display = 'none';
+    startApp();
+  } else if (savedUrl && savedKey) {
+    // URL/Key бар бірақ SQL тексерілмеген
+    document.getElementById('sbUrl').value = savedUrl;
+    document.getElementById('sbKey').value = savedKey;
+  }
+  // Әйтпесе setup экраны көрсетіледі
+});
+</script>
+</body>
+</html>
